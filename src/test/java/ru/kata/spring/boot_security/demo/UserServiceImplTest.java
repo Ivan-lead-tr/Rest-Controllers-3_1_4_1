@@ -102,53 +102,53 @@ public class UserServiceImplTest {
     // 3. updateUser — проверяет что поля обновились, пароль перешифровался, вызван updateUser
     @Test
     void testUpdateUser_ShouldUpdateFieldsEncodePasswordAndCallRepository() {
-            // Given
-            UserDto userDto = new UserDto();
-            userDto.setFirstName("НовоеИмя");
-            userDto.setLastName("НоваяФамилия");
-            userDto.setEmail("new@mail.ru");
-            userDto.setAge((byte) 26);
-            userDto.setPassword("newRawPassword");
+        // Given
+        UserDto userDto = new UserDto();
+        userDto.setFirstName("НовоеИмя");
+        userDto.setLastName("НоваяФамилия");
+        userDto.setEmail("new@mail.ru");
+        userDto.setAge((byte) 26);
+        userDto.setPassword("newRawPassword");
 
-            RoleDto roleDto = new RoleDto();
-            roleDto.setId(1L);
-            userDto.setRoles(Set.of(roleDto));
+        RoleDto roleDto = new RoleDto();
+        roleDto.setId(1L);
+        userDto.setRoles(Set.of(roleDto));
 
-            User dbUser = new User("СтароеИмя", "СтараяФамилия", "old@mail.ru", (byte) 25);
-            dbUser.setId(1L);
-            dbUser.setPassword("oldSecretHash");
+        User dbUser = new User("СтароеИмя", "СтараяФамилия", "old@mail.ru", (byte) 25);
+        dbUser.setId(1L);
+        dbUser.setPassword("oldSecretHash");
 
-            Set<Long> roleIds = Set.of(1L);
-            Role mockRole = new Role(1L, "ROLE_USER");
+        Set<Long> roleIds = Set.of(1L);
+        Role mockRole = new Role(1L, "ROLE_USER");
 
-            when(userRepository.findByIdWithRoles(1L)).thenReturn(Optional.of(dbUser));
-            when(roleService.findAllByRoleIdIn(roleIds)).thenReturn(List.of(mockRole));
-            when(passwordEncoder.encode("newRawPassword")).thenReturn("newEncodedHash");
+        when(userRepository.findByIdWithRoles(1L)).thenReturn(Optional.of(dbUser));
+        when(roleService.findAllByRoleIdIn(roleIds)).thenReturn(List.of(mockRole));
+        when(passwordEncoder.encode("newRawPassword")).thenReturn("newEncodedHash");
 
-            doAnswer(invocation -> {
-                UserDto dto = invocation.getArgument(0);
-                User entity = invocation.getArgument(1);
-                entity.setFirstName(dto.getFirstName());
-                entity.setLastName(dto.getLastName());
-                entity.setEmail(dto.getEmail());
-                entity.setAge(dto.getAge());
-                return null;
-            }).when(userMapper).updateEntityFromDto(eq(userDto), eq(dbUser), any());
+        doAnswer(invocation -> {
+            UserDto dto = invocation.getArgument(0);
+            User entity = invocation.getArgument(1);
+            entity.setFirstName(dto.getFirstName());
+            entity.setLastName(dto.getLastName());
+            entity.setEmail(dto.getEmail());
+            entity.setAge(dto.getAge());
+            return null;
+        }).when(userMapper).updateEntityFromDto(eq(userDto), eq(dbUser), any());
 
-            when(userRepository.save(dbUser)).thenReturn(dbUser);
+        when(userRepository.save(dbUser)).thenReturn(dbUser);
 
-            // When
-            userService.updateUser(1L, userDto);
+        // When
+        userService.updateUser(1L, userDto);
 
-            // Then
-            assertEquals("НовоеИмя", dbUser.getFirstName(), "Имя должно обновиться");
-            assertEquals("НоваяФамилия", dbUser.getLastName(), "Фамилия должна обновиться");
-            assertEquals("new@mail.ru", dbUser.getEmail(), "Email должен обновиться");
-            assertEquals((byte) 26, dbUser.getAge(), "Возраст должен обновиться");
-            assertEquals("newEncodedHash", dbUser.getPassword(), "Пароль должен перешифроваться");
+        // Then
+        assertEquals("НовоеИмя", dbUser.getFirstName(), "Имя должно обновиться");
+        assertEquals("НоваяФамилия", dbUser.getLastName(), "Фамилия должна обновиться");
+        assertEquals("new@mail.ru", dbUser.getEmail(), "Email должен обновиться");
+        assertEquals((byte) 26, dbUser.getAge(), "Возраст должен обновиться");
+        assertEquals("newEncodedHash", dbUser.getPassword(), "Пароль должен перешифроваться");
 
-            verify(userRepository, times(1)).save(dbUser);
-        }
+        verify(userRepository, times(1)).save(dbUser);
+    }
 
     // 4. deleteUser — проверяет что вызван deleteUser с нужным id
     @Test
@@ -159,13 +159,13 @@ public class UserServiceImplTest {
         userToDelete.setId(userIdToDelete);
 
         // Настраиваем мок: при поиске пользователя с id=5L возвращаем Optional с пользователем
-        when(userRepository.findById(userIdToDelete)).thenReturn(Optional.of(userToDelete));
+        when(userRepository.existsById(userIdToDelete)).thenReturn(true);
 
         // When
         userService.deleteUser(userIdToDelete);
 
         // Then
-        verify(userRepository, times(1)).findById(userIdToDelete);
+        verify(userRepository, times(1)).existsById(userIdToDelete);
         verify(userRepository, times(1)).deleteById(userIdToDelete);
     }
 }

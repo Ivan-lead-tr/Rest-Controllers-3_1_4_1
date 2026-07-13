@@ -34,13 +34,17 @@
     <div class="row g-0 min-vh-100">
         <div class="col-3">
             <div class="list-group">
-                <a href="#" class="list-group-item list-group-item-action active">
-                    Администратор
-                </a>
-                <a href="#" class="list-group-item list-group-item-action ">
-                    Пользователь
-                </a>
+                <div class="list-group">
+                    <div class="list-group">
+                        <a href="/admin" class="list-group-item list-group-item-action active" aria-current="true" sec:authorize="hasRole('ADMIN')">
+                            Администратор
+                        </a>
+                        <a href="/user" class="list-group-item list-group-item-action">
+                            Пользователь
+                        </a>
+                    </div>
             </div>
+        </div>
         </div>
         <div class="col-9 bg-light">
             <div class="card-body mx-auto p-4">

@@ -49,7 +49,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         List<Role> roles = roleService.findAllByRoleIdIn(roleIds);
         user.setRoles(roles);
 
-       return userRepository.save(user);
+        return userRepository.save(user);
     }
 
     @Transactional(readOnly = true)
@@ -79,15 +79,16 @@ public class UserServiceImpl implements UserService, UserDetailsService {
             user.setPassword(passwordEncoder.encode(userDto.getPassword()));
         }
 
-       return userRepository.save(user);
-
+        return userRepository.save(user);
     }
 
     @Transactional
     @Override
     public void deleteUser(Long id) {
-        userRepository.findById(id)
-                .ifPresent(user -> userRepository.deleteById(id));
+        if (!userRepository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден");
+        }
+        userRepository.deleteById(id);
     }
 
     @Transactional(readOnly = true)
@@ -105,10 +106,29 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     @Transactional(readOnly = true)
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        logger.debug("loadUserByUsername вызван с параметром: {}", username);
+
         User user = userRepository.findByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Пользователь не найден"));
-        logger.debug("Найден пользователь: {}", user.getEmail());
+
         return user;
+    }
+
+    @Transactional
+    @Override
+    public User updateUserProfile(Long id, UserDto userDto){
+
+        User user = userRepository.findByIdWithRoles(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
+
+        user.setFirstName(userDto.getFirstName());
+        user.setLastName(userDto.getLastName());
+        user.setEmail(userDto.getEmail());
+        user.setAge(userDto.getAge());
+
+        if (userDto.getPassword() != null && !userDto.getPassword().trim().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(userDto.getPassword()));
+        }
+
+        return userRepository.save(user);
     }
 }

@@ -11,17 +11,22 @@ import java.util.stream.Collectors;
 @Component
 public class RoleMapper {
 
+
     public RoleDto toDto(Role role) {
         if (role == null) {
             return null;
         }
 
+
+        // "конвертируй в DTO"
         RoleDto roleDto = new RoleDto();
         roleDto.setId(role.getId());
         roleDto.setName(role.getName());
         return roleDto;
     }
 
+
+    // "конвертируй в Entity"
     public Role toEntity(RoleDto dto) {
         if (dto == null) return null;
         Role role = new Role();
@@ -30,6 +35,8 @@ public class RoleMapper {
         return role;
     }
 
+
+    // "конвертируй в DTOset метод принимает/возвращает коллекцию"
     public Set<RoleDto> toDtoSet(Set<Role> roles) {
         if (roles == null) {
             return Collections.emptySet();
@@ -39,6 +46,8 @@ public class RoleMapper {
                 .collect(Collectors.toSet());
     }
 
+
+    //"конвертируй в Entityset метод принимает/возвращает коллекцию"
     public Set<Role> toEntitySet(Set<RoleDto> roleDtos) {
 
         if (roleDtos == null) {

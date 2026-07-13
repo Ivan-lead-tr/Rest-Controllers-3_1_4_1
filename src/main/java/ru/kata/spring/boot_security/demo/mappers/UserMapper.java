@@ -74,8 +74,5 @@ public class UserMapper {
         user.setAge(userDto.getAge());
         user.setRoles(roles);
 
-        if (userDto.getPassword() != null && !userDto.getPassword().isEmpty()) {
-            user.setPassword(userDto.getPassword());
-        }
     }
 }

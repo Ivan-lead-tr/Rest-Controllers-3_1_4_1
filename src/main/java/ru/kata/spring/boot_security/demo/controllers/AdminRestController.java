@@ -41,14 +41,14 @@ public class AdminRestController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<UserDto> deleteUsers(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> deleteUsers(@PathVariable Long id) {
 
         userService.deleteUser(id);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUsers(@PathVariable("id") Long id,
+    public ResponseEntity<UserDto> updateUsers(@PathVariable Long id,
                                                @RequestBody UserDto userDto) {
         User updateUser = userService.updateUser(id, userDto);
         return ResponseEntity.ok(userMapper.toDto(updateUser));

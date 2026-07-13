@@ -18,5 +18,7 @@ public interface UserService {
 
     Optional<User> userByEmail(String email);
 
-    Optional<User> findUserById(Long id);;
+    Optional<User> findUserById(Long id);
+
+    User updateUserProfile(Long id, UserDto userDto);
 }
